@@ -1,0 +1,28 @@
+name: Build Anigram
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Write API_KEYS
+        run: |
+          {
+            echo "APP_ID = ${{ secrets.API_ID }}"
+            echo "APP_HASH = ${{ secrets.API_HASH }}"
+            echo "MAPS_V2_API = none"
+          } > API_KEYS
+      - name: Build
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleAfatDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anigram-apk
+          path: "TMessagesProj/build/outputs/apk/**/*.apk"
